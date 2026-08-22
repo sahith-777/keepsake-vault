@@ -6,398 +6,177 @@
 <title>Keepsake — Personal Vault</title>
 <meta name="theme-color" content="#EFE3D0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Keepsake">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233F5D48'/%3E%3Cpath d='M30 25h40a4 4 0 0 1 4 4v46l-24-14-24 14V29a4 4 0 0 1 4-4z' fill='%23EFE3D0'/%3E%3C/svg%3E">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233F5D48'/%3E%3Cpath d='M30 25h40a4 4 0 0 1 4 4v46l-24-14-24 14V29a4 4 0 0 1 4-4z' fill='%23EFE3D0'/%3E%3C/svg%3E">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450;9..144,560;9..144,650&family=Nunito:wght@400;600;700;800&display=swap');
 
   :root{
-    --bg:#EFE3D0;
-    --bg-2:#E7D8C0;
-    --surface:#FFFBF2;
-    --surface-soft:#FBF3E6;
-    --ink:#3E2E22;
-    --ink-soft:#8A7563;
-    --ink-faint:#B4A28E;
-    --line:#E1D2B8;
-    --pine:#3F5D48;
-    --pine-deep:#2E4535;
-    --rose:#C17B72;
-    --rose-deep:#A8615A;
-    --brass:#B98B3E;
-    --brass-deep:#98701F;
-    --danger:#B24A3B;
-    --radius:18px;
-    --radius-sm:12px;
+    --bg:#EFE3D0; --bg-2:#E7D8C0; --surface:#FFFBF2; --surface-soft:#FBF3E6;
+    --ink:#3E2E22; --ink-soft:#8A7563; --ink-faint:#B4A28E; --line:#E1D2B8;
+    --pine:#3F5D48; --pine-deep:#2E4535; --rose:#C17B72; --rose-deep:#A8615A;
+    --brass:#B98B3E; --brass-deep:#98701F; --danger:#B24A3B;
+    --radius:18px; --radius-sm:12px;
     --shadow: 0 10px 30px -12px rgba(62,46,34,0.28);
     --shadow-sm: 0 4px 14px -6px rgba(62,46,34,0.22);
   }
-
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{
     margin:0;
-    background:
-      radial-gradient(1200px 600px at 10% -10%, #F5E9D5 0%, transparent 60%),
-      radial-gradient(900px 500px at 110% 10%, #E3D3B4 0%, transparent 55%),
-      var(--bg);
-    color:var(--ink);
-    font-family:'Nunito',sans-serif;
-    -webkit-font-smoothing:antialiased;
-    overflow:hidden;
+    background: radial-gradient(1200px 600px at 10% -10%, #F5E9D5 0%, transparent 60%), radial-gradient(900px 500px at 110% 10%, #E3D3B4 0%, transparent 55%), var(--bg);
+    color:var(--ink); font-family:'Nunito',sans-serif; -webkit-font-smoothing:antialiased; overflow:hidden;
   }
-  h1,h2,h3,.display{
-    font-family:'Fraunces',serif;
-    font-weight:560;
-    letter-spacing:-0.01em;
-    margin:0;
-  }
-  button{font-family:inherit; cursor:pointer;}
-  input{font-family:inherit;}
-
-  #app{
-    max-width:480px;
-    height:100vh;
-    height:100dvh;
-    margin:0 auto;
-    position:relative;
-    background:transparent;
-  }
-
-  .screen{
-    position:absolute; inset:0;
-    display:flex; flex-direction:column;
-    padding:0;
-    opacity:1;
-    transition:opacity .25s ease;
-  }
+  h1,h2,h3,.display{ font-family:'Fraunces',serif; font-weight:560; letter-spacing:-0.01em; margin:0; }
+  button{font-family:inherit; cursor:pointer;} input{font-family:inherit;}
+  #app{ max-width:480px; height:100vh; height:100dvh; margin:0 auto; position:relative; }
+  .screen{ position:absolute; inset:0; display:flex; flex-direction:column; }
   .screen.hidden{display:none;}
-
-  /* ---------- shared bits ---------- */
   .pad{padding:28px 24px;}
-  .stitch-divider{
-    height:1px;
-    background-image:linear-gradient(to right, var(--ink-faint) 55%, transparent 0%);
-    background-size: 10px 1px;
-    background-repeat: repeat-x;
-    opacity:.5;
-    margin:18px 0;
-  }
-  .btn{
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    border:none; border-radius:999px;
-    padding:15px 22px;
-    font-weight:800; font-size:15.5px;
-    color:#FFF9EE;
-    background:var(--pine);
-    box-shadow: var(--shadow-sm);
-    transition:transform .12s ease, background .15s ease;
-  }
+  .stitch-divider{ height:1px; background-image:linear-gradient(to right, var(--ink-faint) 55%, transparent 0%); background-size: 10px 1px; background-repeat: repeat-x; opacity:.5; margin:18px 0; }
+  .btn{ display:flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:999px; padding:15px 22px; font-weight:800; font-size:15.5px; color:#FFF9EE; background:var(--pine); box-shadow: var(--shadow-sm); transition:transform .12s ease; }
   .btn:active{transform:scale(.97);}
-  .btn.secondary{
-    background:var(--surface);
-    color:var(--ink);
-    border:1.5px solid var(--line);
-    box-shadow:none;
-  }
+  .btn.secondary{ background:var(--surface); color:var(--ink); border:1.5px solid var(--line); box-shadow:none; }
   .btn.danger{background:var(--danger);}
   .btn.block{width:100%;}
   .btn:disabled{opacity:.45; pointer-events:none;}
-
-  .field{
-    display:flex; flex-direction:column; gap:6px; margin-bottom:16px;
-  }
+  .field{ display:flex; flex-direction:column; gap:6px; margin-bottom:16px; position:relative; }
   .field label{font-size:12.5px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em;}
-  .field input, .field textarea{
-    border:1.5px solid var(--line);
-    background:var(--surface);
-    border-radius:12px;
-    padding:13px 14px;
-    font-size:15.5px;
-    color:var(--ink);
-    outline:none;
-  }
+  .field input, .field textarea{ border:1.5px solid var(--line); background:var(--surface); border-radius:12px; padding:13px 14px; font-size:15.5px; color:var(--ink); outline:none; width:100%; }
   .field input:focus, .field textarea:focus{border-color:var(--pine);}
   .field textarea{resize:vertical; min-height:70px;}
-
-  /* ---------- lock / setup screens ---------- */
-  .lock-wrap{
-    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:32px 28px; text-align:center; gap:6px;
-  }
-  .tag{
-    width:96px; height:118px;
-    background:var(--pine);
-    border-radius:14px 14px 30px 30px;
-    position:relative;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:var(--shadow);
-    margin-bottom:22px;
-  }
-  .tag::before{
-    content:'';
-    position:absolute; top:-9px; left:50%; transform:translateX(-50%);
-    width:26px; height:16px; border-radius:8px;
-    border:4px solid var(--brass);
-    background:transparent;
-  }
+  .lock-wrap{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 28px; text-align:center; gap:6px; }
+  .tag{ width:96px; height:118px; background:var(--pine); border-radius:14px 14px 30px 30px; position:relative; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); margin-bottom:22px; }
+  .tag::before{ content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%); width:26px; height:16px; border-radius:8px; border:4px solid var(--brass); }
   .tag svg{width:44px; height:44px;}
-
-  .lock-wrap h1{font-size:26px; color:var(--ink); margin-bottom:6px;}
+  .lock-wrap h1{font-size:26px; margin-bottom:6px;}
   .lock-wrap p{color:var(--ink-soft); font-size:14.5px; line-height:1.5; max-width:300px; margin:0 auto 22px;}
-
-  .code-boxes{display:flex; gap:9px; margin:6px 0 22px;}
-  .code-boxes input{
-    width:42px; height:52px;
-    text-align:center;
-    font-size:22px; font-weight:800;
-    border-radius:10px;
-    border:1.5px solid var(--line);
-    background:var(--surface);
-    color:var(--ink);
-  }
-  .code-boxes input:focus{outline:none; border-color:var(--pine);}
   .error-msg{color:var(--danger); font-size:13.5px; font-weight:700; min-height:18px; margin-bottom:8px;}
-  .shake{animation:shake .38s;}
-  @keyframes shake{
-    0%,100%{transform:translateX(0);}
-    20%{transform:translateX(-8px);}
-    40%{transform:translateX(7px);}
-    60%{transform:translateX(-5px);}
-    80%{transform:translateX(4px);}
-  }
-
-  .qr-card{
-    background:var(--surface); border-radius:var(--radius);
-    padding:20px; box-shadow:var(--shadow-sm); margin:14px 0 18px;
-  }
-  #qrcode{display:flex; justify-content:center; margin-bottom:12px;}
-  #qrcode img, #qrcode canvas{border-radius:8px;}
-  .secret-key{
-    font-family:monospace; font-size:14px; letter-spacing:.05em;
-    background:var(--surface-soft); border:1px dashed var(--line);
-    border-radius:8px; padding:10px 12px; word-break:break-all; color:var(--ink-soft);
-  }
-  .setup-steps{text-align:left; font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin:12px 0 0;}
-  .setup-steps b{color:var(--ink);}
-
-  .method-card{
-    display:flex; align-items:center; gap:14px;
-    background:var(--surface); border:1.5px solid var(--line);
-    border-radius:var(--radius); padding:16px 16px;
-    box-shadow:var(--shadow-sm); text-align:left;
-  }
-  .method-card .ico{
-    width:46px; height:46px; border-radius:12px; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center; color:#fff;
-  }
-  .method-card .txt{flex:1;}
-  .method-card .txt .t{font-weight:800; font-size:15.5px; color:var(--ink);}
-  .method-card .txt .s{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
-  .method-card .chev{color:var(--ink-faint); flex-shrink:0;}
-  .back-link{
-    display:inline-flex; align-items:center; gap:6px;
-    color:var(--ink-soft); font-weight:800; font-size:13.5px;
-    background:none; border:none; padding:0; margin-bottom:18px;
-  }
-  .show-toggle{
-    position:absolute; right:12px; top:50%; transform:translateY(-50%);
-    background:none; border:none; color:var(--ink-soft); display:flex;
-  }
-  .field{position:relative;}
-
-  /* ---------- vault shell ---------- */
-  .vault-header{
-    padding:20px 20px 14px;
-    display:flex; align-items:center; gap:12px;
-  }
-  .vault-header .greet{flex:1;}
+  .link-btn{ background:none; border:none; color:var(--pine-deep); font-weight:800; font-size:13.5px; padding:4px; }
+  .tabbar-auth{ display:flex; background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:4px; margin-bottom:22px; width:100%; max-width:300px; }
+  .tabbar-auth button{ flex:1; border:none; background:transparent; border-radius:999px; padding:9px; font-weight:800; font-size:14px; color:var(--ink-soft); }
+  .tabbar-auth button.active{ background:var(--pine); color:#FFF9EE; }
+  .show-toggle{ position:absolute; right:12px; top:38px; background:none; border:none; color:var(--ink-soft); display:flex; }
+  .vault-header{ padding:20px 20px 14px; display:flex; align-items:center; gap:10px; }
+  .vault-header .greet{flex:1; min-width:0;}
   .vault-header .greet .eyebrow{font-size:11.5px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em;}
   .vault-header h1{font-size:22px;}
-  .icon-btn{
-    width:38px; height:38px; border-radius:50%;
-    background:var(--surface); border:1.5px solid var(--line);
-    display:flex; align-items:center; justify-content:center;
-    color:var(--ink-soft);
-  }
+  .icon-btn{ width:36px; height:36px; border-radius:50%; background:var(--surface); border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); flex-shrink:0; }
   .search-wrap{padding:0 20px 14px;}
-  .search-box{
-    display:flex; align-items:center; gap:9px;
-    background:var(--surface); border:1.5px solid var(--line);
-    border-radius:999px; padding:10px 16px;
-  }
-  .search-box input{
-    border:none; outline:none; background:transparent; flex:1;
-    font-size:14.5px; color:var(--ink);
-  }
+  .search-box{ display:flex; align-items:center; gap:9px; background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:10px 16px; }
+  .search-box input{ border:none; outline:none; background:transparent; flex:1; font-size:14.5px; color:var(--ink); }
   .search-box svg{flex-shrink:0; color:var(--ink-faint);}
-
-  .content-scroll{
-    flex:1; overflow-y:auto; padding:0 20px 100px;
-    -webkit-overflow-scrolling:touch;
-  }
-
-  .section-title{
-    font-size:12px; font-weight:800; color:var(--ink-soft);
-    text-transform:uppercase; letter-spacing:.07em; margin:14px 2px 10px;
-  }
-
-  .empty-state{
-    text-align:center; padding:50px 20px; color:var(--ink-soft);
-  }
-  .empty-state .ico{
-    width:64px; height:64px; border-radius:50%;
-    background:var(--surface); border:1.5px dashed var(--line);
-    display:flex; align-items:center; justify-content:center;
-    margin:0 auto 14px; color:var(--ink-faint);
-  }
+  .content-scroll{ flex:1; overflow-y:auto; padding:0 20px 100px; -webkit-overflow-scrolling:touch; }
+  .empty-state{ text-align:center; padding:50px 20px; color:var(--ink-soft); }
+  .empty-state .ico{ width:64px; height:64px; border-radius:50%; background:var(--surface); border:1.5px dashed var(--line); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:26px; }
   .empty-state h3{font-size:17px; color:var(--ink); margin-bottom:4px;}
   .empty-state p{font-size:13.5px; margin:0;}
-
-  .item-card{
-    display:flex; align-items:center; gap:13px;
-    background:var(--surface);
-    border-radius:var(--radius-sm);
-    padding:13px 14px;
-    margin-bottom:10px;
-    box-shadow:var(--shadow-sm);
-    border:1px solid var(--line);
-  }
-  .item-card .swatch{
-    width:44px; height:44px; border-radius:10px;
-    display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; color:#fff;
-  }
+  .item-card{ display:flex; align-items:center; gap:13px; background:var(--surface); border-radius:var(--radius-sm); padding:13px 14px; margin-bottom:10px; box-shadow:var(--shadow-sm); border:1px solid var(--line); }
+  .item-card .swatch{ width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#fff; }
   .item-card .meta{flex:1; min-width:0;}
   .item-card .meta .name{font-weight:800; font-size:15px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .item-card .meta .sub{font-size:12.5px; color:var(--ink-soft); margin-top:1px;}
   .item-card .chev{color:var(--ink-faint); flex-shrink:0;}
-
-  .photo-grid{
-    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding-top:2px;
-  }
-  .photo-grid .thumb{
-    aspect-ratio:1; border-radius:12px; overflow:hidden;
-    background:var(--surface); border:1px solid var(--line);
-  }
+  .photo-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding-top:2px; }
+  .photo-grid .thumb{ aspect-ratio:1; border-radius:12px; overflow:hidden; background:var(--surface); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--ink-faint); font-size:11px; }
   .photo-grid .thumb img{width:100%; height:100%; object-fit:cover; display:block;}
-
-  .fab{
-    position:absolute; right:20px; bottom:96px;
-    width:56px; height:56px; border-radius:50%;
-    background:var(--pine); color:#FFF9EE;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:var(--shadow); border:none; z-index:5;
-  }
+  .fab{ position:absolute; right:20px; bottom:96px; width:56px; height:56px; border-radius:50%; background:var(--pine); color:#FFF9EE; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); border:none; z-index:5; }
   .fab:active{transform:scale(.94);}
-
-  /* folder-tab bottom nav */
-  .tabbar{
-    position:absolute; left:0; right:0; bottom:0;
-    display:flex; padding:0 14px calc(14px + env(safe-area-inset-bottom, 0px));
-    gap:8px; background:linear-gradient(to top, var(--bg) 60%, transparent);
-    padding-top:16px;
-  }
-  .tabbar .tab{
-    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
-    background:var(--surface-soft);
-    border:1px solid var(--line);
-    border-radius:16px 16px 8px 8px;
-    padding:10px 6px 9px;
-    color:var(--ink-soft);
-    position:relative; top:6px;
-    transition:all .18s ease;
-  }
-  .tabbar .tab.active{
-    background:var(--surface);
-    color:var(--pine-deep);
-    top:0;
-    box-shadow:var(--shadow-sm);
-    border-color:var(--pine);
-  }
+  .tabbar{ position:absolute; left:0; right:0; bottom:0; display:flex; padding:0 14px calc(14px + env(safe-area-inset-bottom, 0px)); gap:8px; background:linear-gradient(to top, var(--bg) 60%, transparent); padding-top:16px; }
+  .tabbar .tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--surface-soft); border:1px solid var(--line); border-radius:16px 16px 8px 8px; padding:10px 6px 9px; color:var(--ink-soft); position:relative; top:6px; transition:all .18s ease; }
+  .tabbar .tab.active{ background:var(--surface); color:var(--pine-deep); top:0; box-shadow:var(--shadow-sm); border-color:var(--pine); }
   .tabbar .tab span{font-size:11px; font-weight:800;}
-
-  /* modal / detail sheet */
-  .sheet-backdrop{
-    position:absolute; inset:0; background:rgba(62,46,34,0.42);
-    display:flex; align-items:flex-end; z-index:20;
-    opacity:0; pointer-events:none; transition:opacity .2s ease;
-  }
+  .sheet-backdrop{ position:absolute; inset:0; background:rgba(62,46,34,0.42); display:flex; align-items:flex-end; z-index:20; opacity:0; pointer-events:none; transition:opacity .2s ease; }
   .sheet-backdrop.show{opacity:1; pointer-events:auto;}
-  .sheet{
-    width:100%; max-height:88%; overflow-y:auto;
-    background:var(--bg); border-radius:24px 24px 0 0;
-    padding:22px 22px calc(26px + env(safe-area-inset-bottom,0px));
-    transform:translateY(100%); transition:transform .26s cubic-bezier(.22,.9,.32,1);
-    box-shadow:0 -10px 30px rgba(0,0,0,0.2);
-  }
+  .sheet{ width:100%; max-height:88%; overflow-y:auto; background:var(--bg); border-radius:24px 24px 0 0; padding:22px 22px calc(26px + env(safe-area-inset-bottom,0px)); transform:translateY(100%); transition:transform .26s cubic-bezier(.22,.9,.32,1); box-shadow:0 -10px 30px rgba(0,0,0,0.2); }
   .sheet-backdrop.show .sheet{transform:translateY(0);}
   .sheet-handle{width:38px; height:4px; background:var(--line); border-radius:99px; margin:0 auto 16px;}
   .sheet h2{font-size:19px; margin-bottom:16px;}
-
-  .detail-row{
-    display:flex; align-items:center; justify-content:space-between;
-    background:var(--surface); border:1px solid var(--line);
-    border-radius:12px; padding:12px 14px; margin-bottom:10px;
-  }
+  .detail-row{ display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
   .detail-row .l{font-size:11.5px; font-weight:800; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em;}
   .detail-row .v{font-size:15px; color:var(--ink); font-weight:700; word-break:break-word;}
-  .copy-btn{
-    border:none; background:var(--surface-soft); border-radius:8px;
-    width:32px; height:32px; display:flex; align-items:center; justify-content:center;
-    color:var(--pine); flex-shrink:0; margin-left:10px;
-  }
+  .copy-btn{ border:none; background:var(--surface-soft); border-radius:8px; width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:var(--pine); flex-shrink:0; margin-left:10px; }
   .row-actions{display:flex; gap:10px; margin-top:18px;}
-  .toast{
-    position:absolute; top:16px; left:50%; transform:translateX(-50%);
-    background:var(--ink); color:#FBF3E6; font-size:13.5px; font-weight:700;
-    padding:10px 18px; border-radius:999px; z-index:50;
-    opacity:0; pointer-events:none; transition:opacity .2s ease, top .2s ease;
-  }
+  .toast{ position:absolute; top:16px; left:50%; transform:translateX(-50%); background:var(--ink); color:#FBF3E6; font-size:13.5px; font-weight:700; padding:10px 18px; border-radius:999px; z-index:50; opacity:0; pointer-events:none; transition:opacity .2s ease, top .2s ease; max-width:88%; text-align:center; }
   .toast.show{opacity:1; top:26px;}
-
-  .photo-viewer{
-    position:absolute; inset:0; background:rgba(20,14,10,0.94);
-    display:flex; align-items:center; justify-content:center; flex-direction:column;
-    z-index:30; opacity:0; pointer-events:none; transition:opacity .2s ease;
-  }
+  .photo-viewer{ position:absolute; inset:0; background:rgba(20,14,10,0.94); display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:30; opacity:0; pointer-events:none; transition:opacity .2s ease; }
   .photo-viewer.show{opacity:1; pointer-events:auto;}
   .photo-viewer img{max-width:92%; max-height:74%; border-radius:12px; object-fit:contain;}
   .photo-viewer .pv-actions{display:flex; gap:14px; margin-top:20px;}
   .photo-viewer .pv-top{position:absolute; top:20px; right:20px;}
-
+  .chip-row{ display:flex; gap:8px; overflow-x:auto; padding:4px 2px 12px; -webkit-overflow-scrolling:touch; }
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{ flex-shrink:0; padding:8px 14px; border-radius:999px; background:var(--surface); border:1.5px solid var(--line); font-size:13px; font-weight:800; color:var(--ink-soft); display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .chip.active{background:var(--pine); border-color:var(--pine); color:#FFF9EE;}
+  .chip.add-chip{color:var(--pine); border-color:var(--pine); border-style:dashed; background:transparent;}
+  .cat-badge{ display:inline-block; font-size:11px; font-weight:800; color:var(--pine-deep); background:#E4EDE3; border-radius:6px; padding:2px 7px; margin-top:3px; }
+  .method-card{ display:flex; align-items:center; gap:14px; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); text-align:left; width:100%; }
+  .method-card .ico{ width:46px; height:46px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; }
+  .method-card .txt{flex:1;}
+  .method-card .txt .t{font-weight:800; font-size:15.5px; color:var(--ink);}
+  .spinner{ width:34px; height:34px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--pine); animation:spin 0.8s linear infinite; margin:0 auto; }
+  @keyframes spin{ to{transform:rotate(360deg);} }
   ::-webkit-scrollbar{width:0; height:0;}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- ===== METHOD CHOICE SCREEN ===== -->
-  <div class="screen hidden" id="screen-choose">
-    <div class="content-scroll pad" style="padding-top:44px;">
-      <div style="text-align:center;">
-        <div class="tag" style="margin:0 auto 20px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#EFE3D0" stroke-width="1.8"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"/><path d="M9 12l2 2 4-4"/></svg>
-        </div>
-        <h1 style="font-size:24px;">Let's set up Keepsake</h1>
-        <p style="color:var(--ink-soft); font-size:14.5px; margin:8px 0 0; line-height:1.55;">One vault for your documents, photos and passwords. Choose how you'd like to unlock it.</p>
+  <!-- ===== AUTH SCREEN ===== -->
+  <div class="screen" id="screen-auth">
+    <div class="lock-wrap">
+      <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="#EFE3D0" stroke-width="1.8"><path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <h1 style="font-size:24px;">Keepsake</h1>
+      <p>Your documents, photos and passwords — synced securely across your devices.</p>
+      <div class="tabbar-auth">
+        <button class="active" id="tabLogin">Log in</button>
+        <button id="tabSignup">Sign up</button>
       </div>
-      <div style="margin-top:26px; display:flex; flex-direction:column; gap:12px;" id="methodChoices"></div>
+      <div style="width:100%; max-width:300px; text-align:left;">
+        <div class="field"><label>Email</label><input type="email" id="authEmail" placeholder="you@example.com" autocapitalize="off"></div>
+        <div class="field"><label>Password</label><input type="password" id="authPass" placeholder="At least 6 characters"><button type="button" class="show-toggle" data-target="authPass">${''}</button></div>
+        <div class="error-msg" id="authError"></div>
+        <button class="btn block" id="btnAuthSubmit">Log in</button>
+        <button class="link-btn" id="btnForgotPass" style="margin-top:10px;">Forgot password?</button>
+      </div>
     </div>
   </div>
 
-  <!-- ===== SETUP SCREEN (dynamic body) ===== -->
-  <div class="screen hidden" id="screen-setup">
-    <div class="content-scroll pad" style="padding-top:44px;" id="setupBody"></div>
+  <!-- ===== VERIFY EMAIL SCREEN ===== -->
+  <div class="screen hidden" id="screen-verify">
+    <div class="lock-wrap">
+      <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="#EFE3D0" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+      <h1 style="font-size:22px;">Check your email</h1>
+      <p>We sent a verification link to <b id="verifyEmailAddr" style="color:var(--ink);"></b>. Tap it, then come back here.</p>
+      <button class="btn block" id="btnCheckVerified" style="max-width:280px;">I've verified — continue</button>
+      <button class="link-btn" id="btnResendVerify" style="margin-top:12px;">Resend email</button>
+      <button class="link-btn" id="btnVerifyLogout" style="margin-top:4px; color:var(--ink-soft);">Log out</button>
+    </div>
   </div>
 
-  <!-- ===== UNLOCK SCREEN (dynamic body) ===== -->
+  <!-- ===== UNLOCK SCREEN (re-enter password to derive key) ===== -->
   <div class="screen hidden" id="screen-unlock">
-    <div class="lock-wrap" id="unlockBody"></div>
+    <div class="lock-wrap">
+      <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="#EFE3D0" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <h1>Welcome back</h1>
+      <p id="unlockGreet">Enter your password to open your vault.</p>
+      <div style="width:100%; max-width:280px; text-align:left;">
+        <div class="field"><label>Password</label><input type="password" id="unlockPass" placeholder="Password"><button type="button" class="show-toggle" data-target="unlockPass">${''}</button></div>
+      </div>
+      <div class="error-msg" id="unlockError"></div>
+      <button class="btn block" id="btnUnlock" style="max-width:280px;">Unlock vault</button>
+      <button class="link-btn" id="btnUnlockLogout" style="margin-top:10px; color:var(--ink-soft);">Log out</button>
+    </div>
+  </div>
+
+  <!-- ===== LOADING ===== -->
+  <div class="screen hidden" id="screen-loading">
+    <div class="lock-wrap"><div class="spinner"></div><p style="margin-top:16px;" id="loadingText">Loading your vault…</p></div>
   </div>
 
   <!-- ===== VAULT SCREEN ===== -->
@@ -407,8 +186,8 @@
         <div class="eyebrow" id="vaultEyebrow">Documents</div>
         <h1 id="vaultTitle">Your documents</h1>
       </div>
-      <button class="icon-btn" id="btnLock" title="Lock vault">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <button class="icon-btn" id="btnSettings" title="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
       </button>
     </div>
     <div class="search-wrap">
@@ -417,13 +196,8 @@
         <input type="text" id="searchInput" placeholder="Search this vault…">
       </div>
     </div>
-
     <div class="content-scroll" id="contentArea"></div>
-
-    <button class="fab" id="fabAdd">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
-
+    <button class="fab" id="fabAdd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="tabbar">
       <button class="tab active" data-tab="documents">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
@@ -443,9 +217,7 @@
   <input type="file" id="fileInputDoc" style="display:none;">
   <input type="file" id="fileInputPhoto" accept="image/*" style="display:none;">
 
-  <div class="sheet-backdrop" id="sheetBackdrop">
-    <div class="sheet" id="sheetContent"></div>
-  </div>
+  <div class="sheet-backdrop" id="sheetBackdrop"><div class="sheet" id="sheetContent"></div></div>
 
   <div class="photo-viewer" id="photoViewer">
     <button class="icon-btn pv-top" id="btnClosePhoto" style="background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.2); color:#fff;">
@@ -466,528 +238,271 @@
   "use strict";
 
   /* ============================================================
-     BASE32 + TOTP (RFC 4226 / 6238) — no external crypto deps
+     FIREBASE INIT
      ============================================================ */
-  const B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-
-  function bytesToBase32(bytes){
-    let bits = 0, value = 0, output = "";
-    for (let i=0;i<bytes.length;i++){
-      value = (value << 8) | bytes[i];
-      bits += 8;
-      while (bits >= 5){
-        output += B32_ALPHABET[(value >>> (bits-5)) & 31];
-        bits -= 5;
-      }
-    }
-    if (bits > 0) output += B32_ALPHABET[(value << (5-bits)) & 31];
-    return output;
-  }
-
-  function base32ToBytes(str){
-    str = str.replace(/=+$/,'').toUpperCase().replace(/[^A-Z2-7]/g,'');
-    let bits = 0, value = 0; const out = [];
-    for (let i=0;i<str.length;i++){
-      value = (value << 5) | B32_ALPHABET.indexOf(str[i]);
-      bits += 5;
-      if (bits >= 8){
-        out.push((value >>> (bits-8)) & 0xff);
-        bits -= 8;
-      }
-    }
-    return new Uint8Array(out);
-  }
-
-  function randomSecret(len=20){
-    const b = new Uint8Array(len);
-    crypto.getRandomValues(b);
-    return bytesToBase32(b);
-  }
-
-  async function hotp(secretB32, counter){
-    const keyBytes = base32ToBytes(secretB32);
-    const key = await crypto.subtle.importKey("raw", keyBytes, {name:"HMAC", hash:"SHA-1"}, false, ["sign"]);
-    const buf = new ArrayBuffer(8);
-    const view = new DataView(buf);
-    // counter as 64-bit big-endian
-    let hi = Math.floor(counter / 0x100000000);
-    let lo = counter >>> 0;
-    view.setUint32(0, hi);
-    view.setUint32(4, lo);
-    const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, buf));
-    const offset = sig[sig.length-1] & 0x0f;
-    const binCode = ((sig[offset] & 0x7f) << 24) | ((sig[offset+1] & 0xff) << 16) | ((sig[offset+2] & 0xff) << 8) | (sig[offset+3] & 0xff);
-    const code = (binCode % 1000000).toString().padStart(6,'0');
-    return code;
-  }
-
-  async function verifyTotp(secretB32, inputCode, window_=4){
-    const counter = Math.floor(Date.now()/1000/30);
-    for (let w=-window_; w<=window_; w++){
-      const code = await hotp(secretB32, counter+w);
-      if (code === inputCode) return true;
-    }
-    return false;
-  }
+  const firebaseConfig = {
+    apiKey: "AIzaSyD2LXme4dA8SjFzPRV63IsHMY0y2XqkOoQ",
+    authDomain: "keepsake-vault-716fe.firebaseapp.com",
+    projectId: "keepsake-vault-716fe",
+    storageBucket: "keepsake-vault-716fe.firebasestorage.app",
+    messagingSenderId: "1041284612226",
+    appId: "1:1041284612226:web:d89a44aee57c424538f49b"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const storage = firebase.storage();
 
   /* ============================================================
-     ENCRYPTION — AES-GCM, key derived from the TOTP secret
+     ENCRYPTION HELPERS
      ============================================================ */
-  function b64(buf){
-    return btoa(String.fromCharCode(...new Uint8Array(buf)));
-  }
-  function unb64(str){
-    const bin = atob(str);
-    const arr = new Uint8Array(bin.length);
-    for (let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
-    return arr.buffer;
-  }
+  function b64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+  function unb64(str){ const bin = atob(str); const arr = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); return arr.buffer; }
 
-  async function deriveKey(secretB32, saltB64){
+  async function deriveKeyFromPassword(password, uid){
     const enc = new TextEncoder();
-    const baseKey = await crypto.subtle.importKey("raw", enc.encode(secretB32), "PBKDF2", false, ["deriveKey"]);
+    const baseKey = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+    const salt = enc.encode("keepsake-salt-v1-" + uid);
     return crypto.subtle.deriveKey(
-      {name:"PBKDF2", salt: new Uint8Array(unb64(saltB64)), iterations:120000, hash:"SHA-256"},
+      {name:"PBKDF2", salt, iterations:120000, hash:"SHA-256"},
       baseKey, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]
     );
   }
-
   async function encryptObj(obj, key){
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const enc = new TextEncoder().encode(JSON.stringify(obj));
     const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, enc);
     return { iv: b64(iv), data: b64(ct) };
   }
-
   async function decryptObj(payload, key){
     const iv = new Uint8Array(unb64(payload.iv));
     const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, unb64(payload.data));
     return JSON.parse(new TextDecoder().decode(pt));
   }
-
-  async function makeCheckBlob(key){
-    const payload = await encryptObj({ok:true, ts:Date.now()}, key);
-    localStorage.setItem(LS_CHECK, JSON.stringify(payload));
+  async function encryptBytes(arrayBuffer, key){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, arrayBuffer);
+    return { iv: b64(iv), ciphertext: ct };
   }
-  async function verifyWithCheckBlob(key){
-    try{
-      const payload = JSON.parse(localStorage.getItem(LS_CHECK));
-      const obj = await decryptObj(payload, key);
-      return obj && obj.ok === true;
-    }catch(e){ return false; }
+  async function decryptBytes(ciphertextArrayBuffer, ivB64, key){
+    const iv = new Uint8Array(unb64(ivB64));
+    return crypto.subtle.decrypt({name:"AES-GCM", iv}, key, ciphertextArrayBuffer);
   }
 
   /* ============================================================
-     INDEXEDDB
+     FIRESTORE / STORAGE HELPERS
      ============================================================ */
-  const DB_NAME = "keepsakeVaultDB";
   const STORES = ["documents","photos","passwords"];
-  let dbPromise = null;
+  function userCol(name){ return db.collection("users").doc(currentUser.uid).collection(name); }
 
-  function openDB(){
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve,reject)=>{
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        STORES.forEach(s=>{
-          if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, {keyPath:"id"});
-        });
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    return dbPromise;
+  async function fsPut(store, id, payload){ await userCol(store).doc(id).set(payload); }
+  async function fsDelete(store, id){ await userCol(store).doc(id).delete(); }
+  async function fsGetAll(store){
+    const snap = await userCol(store).get();
+    return snap.docs.map(d=>({ id:d.id, ...d.data() }));
   }
 
-  async function dbPut(store, record){
-    const db = await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx = db.transaction(store,"readwrite");
-      tx.objectStore(store).put(record);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+  async function uploadEncryptedFile(id, arrayBuffer, key){
+    const enc = await encryptBytes(arrayBuffer, key);
+    const ref = storage.ref().child(`users/${currentUser.uid}/files/${id}`);
+    await ref.put(new Blob([enc.ciphertext]));
+    return enc.iv;
   }
-  async function dbDelete(store, id){
-    const db = await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx = db.transaction(store,"readwrite");
-      tx.objectStore(store).delete(id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
+  async function downloadDecryptedFile(id, ivB64, key){
+    const ref = storage.ref().child(`users/${currentUser.uid}/files/${id}`);
+    const url = await ref.getDownloadURL();
+    const resp = await fetch(url);
+    const ctBuf = await resp.arrayBuffer();
+    return decryptBytes(ctBuf, ivB64, key);
   }
-  async function dbGetAll(store){
-    const db = await openDB();
-    return new Promise((resolve,reject)=>{
-      const tx = db.transaction(store,"readonly");
-      const req = tx.objectStore(store).getAll();
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
+  async function deleteStoredFile(id){
+    try{ await storage.ref().child(`users/${currentUser.uid}/files/${id}`).delete(); }catch(e){}
   }
 
   /* ============================================================
      APP STATE
      ============================================================ */
-  const LS_METHOD = "keepsake_method";   // 'password' | 'pin' | 'totp'
-  const LS_SECRET = "keepsake_secret";    // totp only: base32 secret
-  const LS_SALT = "keepsake_salt";
-  const LS_CHECK = "keepsake_check";      // password/pin: encrypted validation blob
+  let currentUser = null;
   let sessionKey = null;
   let activeTab = "documents";
   let cache = { documents:[], photos:[], passwords:[] };
+  let categoriesCache = ["General"];
   let searchQuery = "";
+  let docCategoryFilter = "All";
+  let photoObjectUrls = {}; // id -> object URL, cleaned up on re-render
 
   const $ = sel => document.querySelector(sel);
   const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!==undefined) e.innerHTML=html; return e; };
-
-  function uuid(){
-    return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);});
-  }
+  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);});
 
   function showToast(msg){
-    const t = $("#toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(t._timer);
-    t._timer = setTimeout(()=>t.classList.remove("show"), 1800);
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._timer); t._timer = setTimeout(()=>t.classList.remove("show"), 2200);
   }
-
-  function fmtBytes(n){
-    if (n < 1024) return n + " B";
-    if (n < 1024*1024) return (n/1024).toFixed(0) + " KB";
-    return (n/1024/1024).toFixed(1) + " MB";
-  }
-  function fmtDate(ts){
-    return new Date(ts).toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'});
-  }
-
-  /* ---------- code box helpers ---------- */
-  function buildCodeBoxes(container){
-    container.innerHTML = "";
-    for (let i=0;i<6;i++){
-      const inp = document.createElement("input");
-      inp.type = "tel"; inp.inputMode = "numeric"; inp.maxLength = 1;
-      inp.addEventListener("input", ()=>{
-        inp.value = inp.value.replace(/[^0-9]/g,'');
-        if (inp.value && inp.nextElementSibling) inp.nextElementSibling.focus();
-        container.dispatchEvent(new CustomEvent("codechange"));
-      });
-      inp.addEventListener("keydown", (e)=>{
-        if (e.key === "Backspace" && !inp.value && inp.previousElementSibling){
-          inp.previousElementSibling.focus();
-        }
-      });
-      inp.addEventListener("paste", (e)=>{
-        e.preventDefault();
-        const text = (e.clipboardData.getData("text")||"").replace(/[^0-9]/g,'').slice(0,6);
-        [...container.children].forEach((box,idx)=>{ box.value = text[idx] || ""; });
-        container.dispatchEvent(new CustomEvent("codechange"));
-      });
-      container.appendChild(inp);
-    }
-  }
-  function readCode(container){
-    return [...container.children].map(i=>i.value).join("");
-  }
-  function clearCode(container){
-    [...container.children].forEach(i=>i.value="");
-    container.children[0].focus();
-  }
-
-  /* ============================================================
-     METHOD CHOICE
-     ============================================================ */
-  function renderMethodChoices(){
-    const wrap = $("#methodChoices");
-    wrap.innerHTML = "";
-    const options = [
-      { id:"password", icon:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`, bg:"var(--pine)", t:"Password", s:"A word or phrase only you know" },
-      { id:"pin", icon:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>`, bg:"var(--brass)", t:"PIN code", s:"A quick 6-digit number" },
-      { id:"totp", icon:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/></svg>`, bg:"var(--rose)", t:"Authenticator app", s:"Google Authenticator or Apple Passwords" }
-    ];
-    options.forEach(opt=>{
-      const card = el("button","method-card");
-      card.innerHTML = `<div class="ico" style="background:${opt.bg};">${opt.icon}</div>
-        <div class="txt"><div class="t">${opt.t}</div><div class="s">${opt.s}</div></div>
-        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>`;
-      card.onclick = () => startSetup(opt.id);
-      wrap.appendChild(card);
-    });
-  }
-
-  function backToChoose(){ showScreen("choose"); }
-
-  /* ============================================================
-     SETUP FLOWS
-     ============================================================ */
-  function startSetup(method){
-    showScreen("setup");
-    if (method === "password") renderPasswordSetup();
-    else if (method === "pin") renderPinSetup();
-    else renderTotpSetup();
-  }
-
-  function renderPasswordSetup(){
-    const body = $("#setupBody");
-    body.innerHTML = `
-      <button class="back-link" id="backBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg> Back</button>
-      <h1 style="font-size:22px; margin-bottom:6px;">Create a password</h1>
-      <p style="color:var(--ink-soft); font-size:14px; margin:0 0 20px;">This unlocks Keepsake on this device. There's no cloud recovery, so pick something memorable.</p>
-      <div class="field">
-        <label>Password</label>
-        <input type="password" id="newPass" placeholder="At least 6 characters">
-        <button type="button" class="show-toggle" data-target="newPass">${eyeIcon()}</button>
-      </div>
-      <div class="field">
-        <label>Confirm password</label>
-        <input type="password" id="confirmPass" placeholder="Type it again">
-        <button type="button" class="show-toggle" data-target="confirmPass">${eyeIcon()}</button>
-      </div>
-      <div class="error-msg" id="setupError"></div>
-      <button class="btn block" id="btnConfirmSetup">Confirm & open my vault</button>
-    `;
-    wireShowToggles(body);
-    body.querySelector("#backBtn").onclick = backToChoose;
-    body.querySelector("#btnConfirmSetup").onclick = async () => {
-      const p1 = body.querySelector("#newPass").value;
-      const p2 = body.querySelector("#confirmPass").value;
-      const errEl = body.querySelector("#setupError");
-      if (p1.length < 6){ errEl.textContent = "Use at least 6 characters."; return; }
-      if (p1 !== p2){ errEl.textContent = "Passwords don't match."; return; }
-      const saltB64 = b64(crypto.getRandomValues(new Uint8Array(16)).buffer);
-      const key = await deriveKey(p1, saltB64);
-      localStorage.setItem(LS_METHOD, "password");
-      localStorage.setItem(LS_SALT, saltB64);
-      await makeCheckBlob(key);
-      sessionKey = key;
-      showToast("Vault created");
-      await enterVault();
-    };
-  }
-
-  function renderPinSetup(){
-    const body = $("#setupBody");
-    body.innerHTML = `
-      <button class="back-link" id="backBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg> Back</button>
-      <h1 style="font-size:22px; margin-bottom:6px;">Create a PIN</h1>
-      <p style="color:var(--ink-soft); font-size:14px; margin:0 0 20px;">Choose a 6-digit PIN to unlock Keepsake on this device.</p>
-      <div class="field"><label>New PIN</label><div class="code-boxes" id="newPinBoxes"></div></div>
-      <div class="field"><label>Confirm PIN</label><div class="code-boxes" id="confirmPinBoxes"></div></div>
-      <div class="error-msg" id="setupError"></div>
-      <button class="btn block" id="btnConfirmSetup" disabled>Confirm & open my vault</button>
-    `;
-    body.querySelector("#backBtn").onclick = backToChoose;
-    const b1 = body.querySelector("#newPinBoxes");
-    const b2 = body.querySelector("#confirmPinBoxes");
-    buildCodeBoxes(b1); buildCodeBoxes(b2);
-    const check = () => {
-      body.querySelector("#btnConfirmSetup").disabled = !(readCode(b1).length===6 && readCode(b2).length===6);
-      body.querySelector("#setupError").textContent = "";
-    };
-    b1.addEventListener("codechange", check);
-    b2.addEventListener("codechange", check);
-    body.querySelector("#btnConfirmSetup").onclick = async () => {
-      const p1 = readCode(b1), p2 = readCode(b2);
-      if (p1 !== p2){
-        body.querySelector("#setupError").textContent = "PINs don't match — try again.";
-        clearCode(b2);
-        return;
-      }
-      const saltB64 = b64(crypto.getRandomValues(new Uint8Array(16)).buffer);
-      const key = await deriveKey(p1, saltB64);
-      localStorage.setItem(LS_METHOD, "pin");
-      localStorage.setItem(LS_SALT, saltB64);
-      await makeCheckBlob(key);
-      sessionKey = key;
-      showToast("Vault created");
-      await enterVault();
-    };
-  }
-
-  async function renderTotpSetup(){
-    const body = $("#setupBody");
-    const secret = randomSecret();
-    body.innerHTML = `
-      <button class="back-link" id="backBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg> Back</button>
-      <h1 style="font-size:22px; margin-bottom:6px;">Connect your authenticator</h1>
-      <p style="color:var(--ink-soft); font-size:14px; margin:0 0 4px;">Scan this into Google Authenticator or Apple Passwords, then confirm with the code it shows you.</p>
-      <div class="qr-card" style="margin-top:16px;">
-        <div id="qrcode"></div>
-        <div class="secret-key">${secret}</div>
-        <div class="setup-steps">
-          <div><b>1.</b> Scan the code above, or enter the key by hand.</div>
-          <div style="margin-top:6px;"><b>2.</b> Type the 6-digit code it gives you, below.</div>
-        </div>
-      </div>
-      <div class="field" style="margin-top:4px;"><label>Verify code</label><div class="code-boxes" id="setupCodeBoxes"></div></div>
-      <div class="error-msg" id="setupError"></div>
-      <button class="btn block" id="btnConfirmSetup" disabled>Confirm & open my vault</button>
-    `;
-    body.querySelector("#backBtn").onclick = backToChoose;
-    const otpauth = `otpauth://totp/Keepsake%20Vault:you?secret=${secret}&issuer=Keepsake%20Vault&algorithm=SHA1&digits=6&period=30`;
-    // eslint-disable-next-line no-undef
-    new QRCode(body.querySelector("#qrcode"), { text: otpauth, width:176, height:176, colorDark:"#3E2E22", colorLight:"#FFFBF2" });
-
-    const boxes = body.querySelector("#setupCodeBoxes");
-    buildCodeBoxes(boxes);
-    boxes.addEventListener("codechange", ()=>{
-      body.querySelector("#btnConfirmSetup").disabled = readCode(boxes).length !== 6;
-      body.querySelector("#setupError").textContent = "";
-    });
-    body.querySelector("#btnConfirmSetup").onclick = async () => {
-      const code = readCode(boxes);
-      const ok = await verifyTotp(secret, code, 1);
-      if (!ok){
-        body.querySelector("#setupError").textContent = "That code doesn't match — check the time on your phone and try again.";
-        boxes.classList.add("shake");
-        setTimeout(()=>boxes.classList.remove("shake"), 400);
-        return;
-      }
-      const saltB64 = b64(crypto.getRandomValues(new Uint8Array(16)).buffer);
-      localStorage.setItem(LS_METHOD, "totp");
-      localStorage.setItem(LS_SECRET, secret);
-      localStorage.setItem(LS_SALT, saltB64);
-      sessionKey = await deriveKey(secret, saltB64);
-      showToast("Vault created");
-      await enterVault();
-    };
-  }
-
-  function eyeIcon(){
-    return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
-  }
+  function fmtBytes(n){ if (n<1024) return n+" B"; if (n<1024*1024) return (n/1024).toFixed(0)+" KB"; return (n/1024/1024).toFixed(1)+" MB"; }
+  function fmtDate(ts){ return new Date(ts).toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'}); }
+  function escapeHtml(str){ return (str||"").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function eyeIcon(){ return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>`; }
   function wireShowToggles(root){
     root.querySelectorAll(".show-toggle").forEach(btn=>{
-      btn.onclick = () => {
-        const input = root.querySelector("#"+btn.dataset.target);
-        input.type = input.type === "password" ? "text" : "password";
-      };
+      btn.innerHTML = eyeIcon();
+      btn.onclick = () => { const input = root.querySelector("#"+btn.dataset.target); input.type = input.type==="password"?"text":"password"; };
+    });
+  }
+  function friendlyAuthError(code){
+    const map = {
+      "auth/email-already-in-use":"That email is already registered — try logging in instead.",
+      "auth/invalid-email":"That doesn't look like a valid email.",
+      "auth/weak-password":"Use at least 6 characters.",
+      "auth/wrong-password":"Incorrect password.",
+      "auth/user-not-found":"No account found with that email.",
+      "auth/invalid-credential":"Incorrect email or password.",
+      "auth/too-many-requests":"Too many attempts — try again in a bit.",
+      "auth/network-request-failed":"Network error — check your connection."
+    };
+    return map[code] || "Something went wrong — try again.";
+  }
+
+  function showScreen(name){
+    ["auth","verify","unlock","loading","vault"].forEach(s=>{
+      $("#screen-"+s).classList.toggle("hidden", s!==name);
     });
   }
 
   /* ============================================================
-     UNLOCK FLOWS
+     AUTH SCREEN
      ============================================================ */
-  function renderUnlock(){
-    const method = localStorage.getItem(LS_METHOD);
-    const body = $("#unlockBody");
-    const tagIcon = method === "totp"
-      ? `<svg viewBox="0 0 24 24" fill="none" stroke="#EFE3D0" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>`
-      : `<svg viewBox="0 0 24 24" fill="none" stroke="#EFE3D0" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
+  let authMode = "login";
+  $("#tabLogin").onclick = () => { authMode="login"; $("#tabLogin").classList.add("active"); $("#tabSignup").classList.remove("active"); $("#btnAuthSubmit").textContent="Log in"; $("#authError").textContent=""; };
+  $("#tabSignup").onclick = () => { authMode="signup"; $("#tabSignup").classList.add("active"); $("#tabLogin").classList.remove("active"); $("#btnAuthSubmit").textContent="Sign up"; $("#authError").textContent=""; };
+  wireShowToggles(document);
 
-    let inputHtml = "";
-    if (method === "password"){
-      inputHtml = `
-        <div class="field" style="width:100%; max-width:280px;">
-          <input type="password" id="unlockPass" placeholder="Password" style="text-align:center; font-size:16px;">
-          <button type="button" class="show-toggle" data-target="unlockPass">${eyeIcon()}</button>
-        </div>`;
-    } else {
-      inputHtml = `<div class="code-boxes" id="unlockCodeBoxes"></div>`;
-    }
-
-    body.innerHTML = `
-      <div class="tag">${tagIcon}</div>
-      <h1>Welcome back</h1>
-      <p>${method === "password" ? "Enter your password to open your vault." : method === "pin" ? "Enter your PIN to open your vault." : "Enter the current code from your authenticator app."}</p>
-      ${inputHtml}
-      <div class="error-msg" id="unlockError"></div>
-      <button class="btn block" id="btnUnlock" style="max-width:280px;">Unlock vault</button>
-      <button class="btn secondary block" id="btnResetVault" style="max-width:280px; margin-top:10px; font-weight:700;">Reset vault</button>
-    `;
-    wireShowToggles(body);
-
-    const attemptUnlock = async () => {
-      const errEl = body.querySelector("#unlockError");
-      const salt = localStorage.getItem(LS_SALT);
-      let ok = false, key = null;
-
-      if (method === "password"){
-        const val = body.querySelector("#unlockPass").value;
-        if (!val) return;
-        key = await deriveKey(val, salt);
-        ok = await verifyWithCheckBlob(key);
-      } else if (method === "pin"){
-        const code = readCode(body.querySelector("#unlockCodeBoxes"));
-        if (code.length !== 6) return;
-        key = await deriveKey(code, salt);
-        ok = await verifyWithCheckBlob(key);
+  $("#btnAuthSubmit").onclick = async () => {
+    const email = $("#authEmail").value.trim();
+    const password = $("#authPass").value;
+    const err = $("#authError");
+    err.textContent = "";
+    if (!email || password.length < 6){ err.textContent = "Enter a valid email and a password of at least 6 characters."; return; }
+    $("#btnAuthSubmit").disabled = true;
+    try{
+      if (authMode === "signup"){
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await cred.user.sendEmailVerification();
       } else {
-        const code = readCode(body.querySelector("#unlockCodeBoxes"));
-        if (code.length !== 6) return;
-        const secret = localStorage.getItem(LS_SECRET);
-        ok = await verifyTotp(secret, code, 1);
-        if (ok) key = await deriveKey(secret, salt);
+        await auth.signInWithEmailAndPassword(email, password);
       }
-
-      if (!ok){
-        errEl.textContent = method === "password" ? "Incorrect password." : method === "pin" ? "Incorrect PIN." : "Incorrect code. Try the latest one from your authenticator app.";
-        body.classList.add("shake");
-        setTimeout(()=>body.classList.remove("shake"), 400);
-        if (method === "password"){ body.querySelector("#unlockPass").value = ""; body.querySelector("#unlockPass").focus(); }
-        else clearCode(body.querySelector("#unlockCodeBoxes"));
-        return;
-      }
-      sessionKey = key;
-      await enterVault();
-    };
-
-    if (method === "password"){
-      body.querySelector("#unlockPass").addEventListener("keydown", e=>{ if (e.key==="Enter") attemptUnlock(); });
-    } else {
-      const boxes = body.querySelector("#unlockCodeBoxes");
-      buildCodeBoxes(boxes);
-      boxes.addEventListener("codechange", ()=>{
-        body.querySelector("#unlockError").textContent = "";
-        if (readCode(boxes).length === 6) attemptUnlock();
-      });
+      // onAuthStateChanged drives the next screen
+    }catch(e){
+      err.textContent = friendlyAuthError(e.code);
     }
-    body.querySelector("#btnUnlock").onclick = attemptUnlock;
+    $("#btnAuthSubmit").disabled = false;
+  };
 
-    body.querySelector("#btnResetVault").onclick = () => {
-      if (confirm("This will permanently erase everything in your vault — documents, photos and passwords — on this device. This can't be undone. Continue?")){
-        [LS_METHOD, LS_SECRET, LS_SALT, LS_CHECK].forEach(k=>localStorage.removeItem(k));
-        indexedDB.deleteDatabase(DB_NAME);
-        location.reload();
-      }
-    };
-  }
+  $("#btnForgotPass").onclick = async () => {
+    const email = $("#authEmail").value.trim();
+    if (!email){ $("#authError").textContent = "Enter your email above first."; return; }
+    if (!confirm("Resetting your password lets you log in again, but any vault data encrypted under your old password can't be recovered unless you still remember it to change it properly from inside the app first. Continue anyway?")) return;
+    try{
+      await auth.sendPasswordResetEmail(email);
+      showToast("Password reset email sent");
+    }catch(e){
+      $("#authError").textContent = friendlyAuthError(e.code);
+    }
+  };
 
   /* ============================================================
-     VAULT — DATA LOADING
+     VERIFY EMAIL SCREEN
+     ============================================================ */
+  $("#btnCheckVerified").onclick = async () => {
+    await currentUser.reload();
+    currentUser = auth.currentUser;
+    if (currentUser.emailVerified){ showScreen("unlock"); renderUnlockScreen(); }
+    else showToast("Not verified yet — check your inbox");
+  };
+  $("#btnResendVerify").onclick = async () => {
+    try{ await currentUser.sendEmailVerification(); showToast("Verification email sent"); }
+    catch(e){ showToast("Couldn't send — try again shortly"); }
+  };
+  $("#btnVerifyLogout").onclick = () => auth.signOut();
+
+  /* ============================================================
+     UNLOCK SCREEN (re-derive key from password each load)
+     ============================================================ */
+  function renderUnlockScreen(){
+    $("#unlockGreet").textContent = `Enter your password to open ${currentUser.email}'s vault.`;
+    $("#unlockPass").value = "";
+    $("#unlockError").textContent = "";
+  }
+  $("#btnUnlock").onclick = async () => {
+    const password = $("#unlockPass").value;
+    if (!password) return;
+    $("#unlockError").textContent = "";
+    showScreen("loading"); $("#loadingText").textContent = "Unlocking…";
+    try{
+      sessionKey = await deriveKeyFromPassword(password, currentUser.uid);
+      await loadAll();
+      switchTab("documents");
+      showScreen("vault");
+    }catch(e){
+      showScreen("unlock");
+      $("#unlockError").textContent = "Something went wrong unlocking your vault. Check your password and try again.";
+    }
+  };
+  $("#unlockPass").addEventListener("keydown", e=>{ if (e.key==="Enter") $("#btnUnlock").click(); });
+  $("#btnUnlockLogout").onclick = () => auth.signOut();
+
+  /* ============================================================
+     AUTH STATE ROUTING
+     ============================================================ */
+  auth.onAuthStateChanged((user)=>{
+    currentUser = user;
+    sessionKey = null;
+    cache = { documents:[], photos:[], passwords:[] };
+    if (!user){
+      showScreen("auth");
+    } else if (!user.emailVerified){
+      $("#verifyEmailAddr").textContent = user.email;
+      showScreen("verify");
+    } else {
+      showScreen("unlock");
+      renderUnlockScreen();
+    }
+  });
+
+  /* ============================================================
+     DATA LOADING
      ============================================================ */
   async function loadAll(){
     for (const store of STORES){
-      const raw = await dbGetAll(store);
+      const raw = await fsGetAll(store);
       const decrypted = [];
       for (const rec of raw){
         try{
-          const data = await decryptObj({iv:rec.iv, data:rec.data}, sessionKey);
-          decrypted.push({ id: rec.id, createdAt: rec.createdAt, ...data });
-        }catch(e){ /* skip corrupt record */ }
+          const fields = await decryptObj({iv:rec.iv, data:rec.data}, sessionKey);
+          decrypted.push({ id: rec.id, createdAt: rec.createdAt, fileIv: rec.fileIv, ...fields });
+        }catch(e){ /* skip record that fails to decrypt */ }
       }
       decrypted.sort((a,b)=>b.createdAt-a.createdAt);
       cache[store] = decrypted;
     }
+    try{
+      const catDoc = await db.collection("users").doc(currentUser.uid).collection("meta").doc("categories").get();
+      if (catDoc.exists && Array.isArray(catDoc.data().list) && catDoc.data().list.length) categoriesCache = catDoc.data().list;
+      else { categoriesCache = ["General"]; await db.collection("users").doc(currentUser.uid).collection("meta").doc("categories").set({list:["General"]}); }
+    }catch(e){ categoriesCache = ["General"]; }
   }
-
-  async function saveRecord(store, id, fields){
-    const payload = await encryptObj(fields, sessionKey);
-    const createdAt = Date.now();
-    await dbPut(store, { id, createdAt, iv: payload.iv, data: payload.data });
-    return createdAt;
+  async function saveCategories(){
+    await db.collection("users").doc(currentUser.uid).collection("meta").doc("categories").set({list:categoriesCache});
   }
+  function addCategory(name){ if (!categoriesCache.includes(name)){ categoriesCache.push(name); saveCategories(); } }
 
   /* ============================================================
-     VAULT — RENDERING
+     RENDERING
      ============================================================ */
   const TAB_META = {
-    documents: { title:"Your documents", eyebrow:"Documents", color:"var(--brass)" },
-    photos: { title:"Your photos", eyebrow:"Photos", color:"var(--rose)" },
-    passwords: { title:"Your passwords", eyebrow:"Passwords", color:"var(--pine)" }
+    documents: { title:"Your documents", eyebrow:"Documents" },
+    photos: { title:"Your photos", eyebrow:"Photos" },
+    passwords: { title:"Your passwords", eyebrow:"Passwords" }
   };
 
   function switchTab(tab){
@@ -997,18 +512,28 @@
     $("#vaultEyebrow").textContent = TAB_META[tab].eyebrow;
     $("#searchInput").value = "";
     searchQuery = "";
+    docCategoryFilter = "All";
     render();
   }
 
   function docIconFor(type){
+    type = type||"";
     if (type.includes("pdf")) return "📕";
     if (type.includes("image")) return "🖼️";
-    if (type.includes("word") || type.includes("doc")) return "📄";
-    if (type.includes("sheet") || type.includes("excel")) return "📊";
+    if (type.includes("word")||type.includes("doc")) return "📄";
+    if (type.includes("sheet")||type.includes("excel")) return "📊";
     return "📁";
   }
 
+  function categoryChipsHtml(selected, includeAdd){
+    let html = categoriesCache.map(c=>`<button type="button" class="chip cat-pick${c===selected?' active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+    if (includeAdd) html += `<button type="button" class="chip add-chip" id="chipAddNew">+ New</button>`;
+    return html;
+  }
+
   function render(){
+    Object.values(photoObjectUrls).forEach(u=>URL.revokeObjectURL(u));
+    photoObjectUrls = {};
     const area = $("#contentArea");
     area.innerHTML = "";
     const q = searchQuery.trim().toLowerCase();
@@ -1016,14 +541,32 @@
     if (activeTab === "documents"){
       let items = cache.documents;
       if (q) items = items.filter(d=>d.name.toLowerCase().includes(q));
+
+      const filterRow = el("div","chip-row");
+      const allChip = el("button","chip"+(docCategoryFilter==="All"?" active":""), "All");
+      allChip.onclick = () => { docCategoryFilter="All"; render(); };
+      filterRow.appendChild(allChip);
+      categoriesCache.forEach(c=>{
+        const chip = el("button","chip"+(docCategoryFilter===c?" active":""), escapeHtml(c));
+        chip.onclick = () => { docCategoryFilter=c; render(); };
+        filterRow.appendChild(chip);
+      });
+      const manageChip = el("button","chip add-chip","⚙ Folders");
+      manageChip.onclick = openManageFoldersSheet;
+      filterRow.appendChild(manageChip);
+      area.appendChild(filterRow);
+
+      if (docCategoryFilter !== "All") items = items.filter(d=>(d.category||"General")===docCategoryFilter);
+
       if (!items.length){ area.appendChild(emptyState("📄","No documents yet","Tap + to add your first file — IDs, certificates, PDFs, anything.")); return; }
       items.forEach(doc=>{
         const card = el("div","item-card");
         card.innerHTML = `
-          <div class="swatch" style="background:var(--brass); font-size:20px;">${docIconFor(doc.type||"")}</div>
+          <div class="swatch" style="background:var(--brass); font-size:20px;">${docIconFor(doc.type)}</div>
           <div class="meta">
             <div class="name">${escapeHtml(doc.name)}</div>
             <div class="sub">${fmtBytes(doc.size||0)} · ${fmtDate(doc.createdAt)}</div>
+            <div class="cat-badge">${escapeHtml(doc.category||"General")}</div>
           </div>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>`;
         card.onclick = () => openDocDetail(doc);
@@ -1037,13 +580,19 @@
       if (!items.length){ area.appendChild(emptyState("🖼️","No photos yet","Tap + to add a photo you'd rather keep here than in your camera roll.")); return; }
       const grid = el("div","photo-grid");
       items.forEach(photo=>{
-        const t = el("div","thumb");
-        const img = new Image();
-        img.src = photo.dataUrl;
-        img.alt = photo.name;
-        t.appendChild(img);
-        t.onclick = () => openPhotoViewer(photo);
+        const t = el("div","thumb","…");
         grid.appendChild(t);
+        t.onclick = () => openPhotoViewer(photo, t);
+        (async () => {
+          try{
+            const bytes = await downloadDecryptedFile(photo.id, photo.fileIv, sessionKey);
+            const url = URL.createObjectURL(new Blob([bytes], {type:photo.type||"image/jpeg"}));
+            photoObjectUrls[photo.id] = url;
+            t.innerHTML = "";
+            const img = new Image(); img.src = url; img.alt = photo.name;
+            t.appendChild(img);
+          }catch(e){ t.textContent = "⚠️"; }
+        })();
       });
       area.appendChild(grid);
     }
@@ -1051,16 +600,13 @@
     if (activeTab === "passwords"){
       let items = cache.passwords;
       if (q) items = items.filter(p=>p.site.toLowerCase().includes(q) || (p.username||"").toLowerCase().includes(q));
-      if (!items.length){ area.appendChild(emptyState("🔑","No passwords yet","Tap + to save a login — it stays encrypted right on this device.")); return; }
+      if (!items.length){ area.appendChild(emptyState("🔑","No passwords yet","Tap + to save a login — it stays encrypted and syncs across your devices.")); return; }
       items.forEach(pw=>{
         const card = el("div","item-card");
         const initial = (pw.site||"?").trim().charAt(0).toUpperCase();
         card.innerHTML = `
           <div class="swatch" style="background:var(--pine); font-weight:800; font-size:17px;">${initial}</div>
-          <div class="meta">
-            <div class="name">${escapeHtml(pw.site)}</div>
-            <div class="sub">${escapeHtml(pw.username||"—")}</div>
-          </div>
+          <div class="meta"><div class="name">${escapeHtml(pw.site)}</div><div class="sub">${escapeHtml(pw.username||"—")}</div></div>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>`;
         card.onclick = () => openPasswordDetail(pw);
         area.appendChild(card);
@@ -1070,58 +616,86 @@
 
   function emptyState(icon, title, sub){
     const e = el("div","empty-state");
-    e.innerHTML = `<div class="ico" style="font-size:26px;">${icon}</div><h3>${title}</h3><p>${sub}</p>`;
+    e.innerHTML = `<div class="ico">${icon}</div><h3>${title}</h3><p>${sub}</p>`;
     return e;
   }
 
-  function escapeHtml(str){
-    return (str||"").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-
   /* ============================================================
-     SHEETS (add / detail)
+     SHEETS
      ============================================================ */
   function openSheet(html, mountFn){
     $("#sheetContent").innerHTML = `<div class="sheet-handle"></div>` + html;
     $("#sheetBackdrop").classList.add("show");
     if (mountFn) mountFn($("#sheetContent"));
   }
-  function closeSheet(){
-    $("#sheetBackdrop").classList.remove("show");
-  }
-  $("#sheetBackdrop").addEventListener("click", (e)=>{
-    if (e.target.id === "sheetBackdrop") closeSheet();
-  });
+  function closeSheet(){ $("#sheetBackdrop").classList.remove("show"); }
+  $("#sheetBackdrop").addEventListener("click", (e)=>{ if (e.target.id==="sheetBackdrop") closeSheet(); });
 
   /* ---- Add document ---- */
-  $("#fileInputDoc").addEventListener("change", async (e)=>{
+  $("#fileInputDoc").addEventListener("change", (e)=>{
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = async () => {
-      const id = uuid();
-      const createdAt = await saveRecord("documents", id, { name:file.name, type:file.type||"application/octet-stream", size:file.size, dataUrl: reader.result });
-      cache.documents.unshift({ id, createdAt, name:file.name, type:file.type, size:file.size, dataUrl: reader.result });
-      render();
-      showToast("Document added");
-    };
-    reader.readAsDataURL(file);
+    reader.onload = () => openAddDocumentSheet(file, reader.result);
+    reader.readAsArrayBuffer(file);
     e.target.value = "";
   });
 
+  function openAddDocumentSheet(file, arrayBuffer){
+    let chosenCat = categoriesCache[0];
+    openSheet(`
+      <h2>Add document</h2>
+      <div class="field"><label>Name</label><input id="docName" value="${escapeHtml(file.name)}"></div>
+      <div class="field"><label>Category</label><div class="chip-row" id="docCatChips">${categoryChipsHtml(chosenCat, true)}</div></div>
+      <button class="btn block" id="docSaveBtn">Save document</button>
+    `, (root)=>{
+      const chipRow = root.querySelector("#docCatChips");
+      const rebind = () => {
+        chipRow.querySelectorAll(".cat-pick").forEach(btn=>{
+          btn.onclick = () => { chosenCat = btn.dataset.cat; chipRow.querySelectorAll(".cat-pick").forEach(b=>b.classList.toggle("active", b===btn)); };
+        });
+        const addBtn = chipRow.querySelector("#chipAddNew");
+        if (addBtn) addBtn.onclick = () => {
+          const name = prompt("New category name:");
+          if (name && name.trim()){ addCategory(name.trim()); chosenCat=name.trim(); chipRow.innerHTML=categoryChipsHtml(chosenCat, true); rebind(); }
+        };
+      };
+      rebind();
+      root.querySelector("#docSaveBtn").onclick = async () => {
+        const btn = root.querySelector("#docSaveBtn"); btn.disabled = true; btn.textContent = "Saving…";
+        try{
+          const name = root.querySelector("#docName").value.trim() || file.name;
+          const id = uuid();
+          const fileIv = await uploadEncryptedFile(id, arrayBuffer, sessionKey);
+          const fields = { name, type:file.type||"application/octet-stream", size:file.size, category:chosenCat };
+          const enc = await encryptObj(fields, sessionKey);
+          const createdAt = Date.now();
+          await fsPut("documents", id, { iv:enc.iv, data:enc.data, fileIv, createdAt });
+          cache.documents.unshift({ id, createdAt, fileIv, ...fields });
+          closeSheet(); render(); showToast("Document added");
+        }catch(e){ showToast("Couldn't save — try again"); btn.disabled=false; btn.textContent="Save document"; }
+      };
+    });
+  }
+
   /* ---- Add photo ---- */
-  $("#fileInputPhoto").addEventListener("change", async (e)=>{
+  $("#fileInputPhoto").addEventListener("change", (e)=>{
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async () => {
-      const id = uuid();
-      const createdAt = await saveRecord("photos", id, { name:file.name, type:file.type, size:file.size, dataUrl: reader.result });
-      cache.photos.unshift({ id, createdAt, name:file.name, type:file.type, size:file.size, dataUrl: reader.result });
-      render();
-      showToast("Photo added");
+      try{
+        const id = uuid();
+        const fileIv = await uploadEncryptedFile(id, reader.result, sessionKey);
+        const fields = { name:file.name, type:file.type, size:file.size };
+        const enc = await encryptObj(fields, sessionKey);
+        const createdAt = Date.now();
+        await fsPut("photos", id, { iv:enc.iv, data:enc.data, fileIv, createdAt });
+        cache.photos.unshift({ id, createdAt, fileIv, ...fields });
+        render(); showToast("Photo added");
+      }catch(err){ showToast("Couldn't save photo — try again"); }
     };
-    reader.readAsDataURL(file);
+    reader.readAsArrayBuffer(file);
     e.target.value = "";
   });
 
@@ -1142,10 +716,12 @@
         const notes = root.querySelector("#pwNotes").value.trim();
         if (!site || !password){ showToast("Add at least a site and password"); return; }
         const id = uuid();
-        const createdAt = await saveRecord("passwords", id, { site, username, password, notes });
+        const enc = await encryptObj({site, username, password, notes}, sessionKey);
+        const createdAt = Date.now();
+        await fsPut("passwords", id, { iv:enc.iv, data:enc.data, createdAt });
         cache.passwords.unshift({ id, createdAt, site, username, password, notes });
         closeSheet();
-        if (activeTab !== "passwords") switchTab("passwords"); else render();
+        if (activeTab!=="passwords") switchTab("passwords"); else render();
         showToast("Password saved");
       };
     });
@@ -1158,21 +734,49 @@
       <div class="detail-row"><div class="l">Type</div><div class="v">${escapeHtml(doc.type||"Unknown")}</div></div>
       <div class="detail-row"><div class="l">Size</div><div class="v">${fmtBytes(doc.size||0)}</div></div>
       <div class="detail-row"><div class="l">Added</div><div class="v">${fmtDate(doc.createdAt)}</div></div>
+      <div class="field"><label>Category</label><div class="chip-row" id="docDetailCatChips">${categoryChipsHtml(doc.category||"General", true)}</div></div>
       <div class="row-actions">
         <button class="btn block" id="docDownload">Download</button>
-        <button class="btn danger" id="docDelete" style="width:52px; padding:15px;">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
-        </button>
+        <button class="btn danger" id="docDelete" style="width:52px; padding:15px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>
       </div>
     `, (root)=>{
-      root.querySelector("#docDownload").onclick = () => {
-        const a = document.createElement("a");
-        a.href = doc.dataUrl; a.download = doc.name;
-        document.body.appendChild(a); a.click(); a.remove();
+      const chipRow = root.querySelector("#docDetailCatChips");
+      const rebind = () => {
+        chipRow.querySelectorAll(".cat-pick").forEach(btn=>{
+          btn.onclick = async () => {
+            doc.category = btn.dataset.cat;
+            const { id, createdAt, fileIv, ...fields } = doc;
+            const enc = await encryptObj(fields, sessionKey);
+            await fsPut("documents", id, { iv:enc.iv, data:enc.data, fileIv, createdAt });
+            const idx = cache.documents.findIndex(d=>d.id===id);
+            if (idx>-1) cache.documents[idx] = doc;
+            chipRow.querySelectorAll(".cat-pick").forEach(b=>b.classList.toggle("active", b===btn));
+            showToast("Category updated");
+          };
+        });
+        const addBtn = chipRow.querySelector("#chipAddNew");
+        if (addBtn) addBtn.onclick = () => {
+          const name = prompt("New category name:");
+          if (name && name.trim()){ addCategory(name.trim()); chipRow.innerHTML=categoryChipsHtml(doc.category||"General", true); rebind(); }
+        };
+      };
+      rebind();
+      root.querySelector("#docDownload").onclick = async () => {
+        const btn = root.querySelector("#docDownload"); btn.textContent="Downloading…"; btn.disabled=true;
+        try{
+          const bytes = await downloadDecryptedFile(doc.id, doc.fileIv, sessionKey);
+          const blob = new Blob([bytes], {type:doc.type||"application/octet-stream"});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href=url; a.download=doc.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(()=>URL.revokeObjectURL(url), 2000);
+        }catch(e){ showToast("Couldn't download — try again"); }
+        btn.textContent="Download"; btn.disabled=false;
       };
       root.querySelector("#docDelete").onclick = async () => {
         if (!confirm(`Delete "${doc.name}"? This can't be undone.`)) return;
-        await dbDelete("documents", doc.id);
+        await fsDelete("documents", doc.id);
+        await deleteStoredFile(doc.id);
         cache.documents = cache.documents.filter(d=>d.id!==doc.id);
         closeSheet(); render(); showToast("Document deleted");
       };
@@ -1183,137 +787,220 @@
   function openPasswordDetail(pw){
     openSheet(`
       <h2>${escapeHtml(pw.site)}</h2>
-      <div class="detail-row">
-        <div><div class="l">Username</div><div class="v">${escapeHtml(pw.username||"—")}</div></div>
-        <button class="copy-btn" id="copyUser">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        </button>
-      </div>
-      <div class="detail-row">
-        <div><div class="l">Password</div><div class="v" id="pwValue">••••••••</div></div>
+      <div class="detail-row"><div><div class="l">Username</div><div class="v">${escapeHtml(pw.username||"—")}</div></div>
+        <button class="copy-btn" id="copyUser"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      <div class="detail-row"><div><div class="l">Password</div><div class="v" id="pwValue">••••••••</div></div>
         <div style="display:flex; gap:8px;">
-          <button class="copy-btn" id="togglePw">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-          <button class="copy-btn" id="copyPw">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
-        </div>
-      </div>
+          <button class="copy-btn" id="togglePw"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="copy-btn" id="copyPw"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        </div></div>
       ${pw.notes ? `<div class="detail-row" style="align-items:flex-start;"><div><div class="l">Notes</div><div class="v" style="font-weight:600;">${escapeHtml(pw.notes)}</div></div></div>` : ""}
-      <div class="row-actions">
-        <button class="btn danger block" id="pwDelete">Delete password</button>
-      </div>
+      <div class="row-actions"><button class="btn danger block" id="pwDelete">Delete password</button></div>
     `, (root)=>{
       let revealed = false;
-      root.querySelector("#togglePw").onclick = () => {
-        revealed = !revealed;
-        root.querySelector("#pwValue").textContent = revealed ? pw.password : "••••••••";
-      };
+      root.querySelector("#togglePw").onclick = () => { revealed=!revealed; root.querySelector("#pwValue").textContent = revealed?pw.password:"••••••••"; };
       root.querySelector("#copyUser").onclick = () => copyToClipboard(pw.username||"", "Username copied");
       root.querySelector("#copyPw").onclick = () => copyToClipboard(pw.password||"", "Password copied");
       root.querySelector("#pwDelete").onclick = async () => {
         if (!confirm(`Delete the saved login for "${pw.site}"?`)) return;
-        await dbDelete("passwords", pw.id);
+        await fsDelete("passwords", pw.id);
         cache.passwords = cache.passwords.filter(p=>p.id!==pw.id);
         closeSheet(); render(); showToast("Password deleted");
       };
     });
   }
-
   function copyToClipboard(text, msg){
     navigator.clipboard?.writeText(text).then(()=>showToast(msg)).catch(()=>showToast("Couldn't copy — select manually"));
   }
 
+  /* ---- Manage folders ---- */
+  async function renameCategoryEverywhere(oldName, newName){
+    for (const doc of cache.documents){
+      if ((doc.category||"General")===oldName){
+        doc.category = newName;
+        const { id, createdAt, fileIv, ...fields } = doc;
+        const enc = await encryptObj(fields, sessionKey);
+        await fsPut("documents", id, { iv:enc.iv, data:enc.data, fileIv, createdAt });
+      }
+    }
+  }
+  async function reassignCategoryToGeneral(name){ await renameCategoryEverywhere(name, "General"); }
+
+  function openManageFoldersSheet(){
+    openSheet(`
+      <h2>Manage folders</h2>
+      <div class="field"><label>Add a new folder</label>
+        <div style="display:flex; gap:8px;"><input id="newFolderName" placeholder="e.g. Insurance" style="flex:1;"><button class="btn" id="addFolderBtn" style="padding:12px 18px;">Add</button></div>
+      </div>
+      <div class="stitch-divider"></div>
+      <div id="folderListWrap"></div>
+    `, (root)=>{
+      const renderList = () => {
+        const wrap = root.querySelector("#folderListWrap");
+        wrap.innerHTML = "";
+        categoriesCache.forEach(cat=>{
+          const row = el("div","detail-row");
+          const count = cache.documents.filter(d=>(d.category||"General")===cat).length;
+          row.innerHTML = `<div><div class="l">${count} document${count===1?"":"s"}</div><div class="v">${escapeHtml(cat)}</div></div>`;
+          const actions = el("div"); actions.style.display="flex"; actions.style.gap="8px";
+          const renameBtn = el("button","copy-btn"); renameBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+          renameBtn.onclick = async () => {
+            const newName = prompt("Rename folder:", cat);
+            if (newName && newName.trim() && newName.trim()!==cat){
+              categoriesCache = categoriesCache.map(c=>c===cat?newName.trim():c);
+              await saveCategories();
+              await renameCategoryEverywhere(cat, newName.trim());
+              renderList(); render();
+            }
+          };
+          actions.appendChild(renameBtn);
+          if (cat!=="General"){
+            const delBtn = el("button","copy-btn"); delBtn.style.color="var(--danger)";
+            delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>`;
+            delBtn.onclick = async () => {
+              if (!confirm(`Delete "${cat}"? Documents in it will move to General.`)) return;
+              await reassignCategoryToGeneral(cat);
+              categoriesCache = categoriesCache.filter(c=>c!==cat);
+              await saveCategories();
+              if (docCategoryFilter===cat) docCategoryFilter="All";
+              renderList(); render();
+            };
+            actions.appendChild(delBtn);
+          }
+          row.appendChild(actions);
+          wrap.appendChild(row);
+        });
+      };
+      renderList();
+      root.querySelector("#addFolderBtn").onclick = async () => {
+        const name = root.querySelector("#newFolderName").value.trim();
+        if (!name) return;
+        addCategory(name);
+        root.querySelector("#newFolderName").value = "";
+        renderList(); render();
+      };
+    });
+  }
+
   /* ---- Photo viewer ---- */
   let currentPhoto = null;
-  function openPhotoViewer(photo){
+  function openPhotoViewer(photo, thumbEl){
     currentPhoto = photo;
-    $("#photoViewerImg").src = photo.dataUrl;
+    const img = thumbEl.querySelector("img");
+    $("#photoViewerImg").src = img ? img.src : "";
     $("#photoViewer").classList.add("show");
   }
   $("#btnClosePhoto").onclick = () => $("#photoViewer").classList.remove("show");
-  $("#btnDownloadPhoto").onclick = () => {
+  $("#btnDownloadPhoto").onclick = async () => {
     if (!currentPhoto) return;
-    const a = document.createElement("a");
-    a.href = currentPhoto.dataUrl; a.download = currentPhoto.name || "photo.jpg";
-    document.body.appendChild(a); a.click(); a.remove();
+    try{
+      const bytes = await downloadDecryptedFile(currentPhoto.id, currentPhoto.fileIv, sessionKey);
+      const blob = new Blob([bytes], {type:currentPhoto.type||"image/jpeg"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href=url; a.download=currentPhoto.name||"photo.jpg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    }catch(e){ showToast("Couldn't download — try again"); }
   };
   $("#btnDeletePhoto").onclick = async () => {
     if (!currentPhoto) return;
     if (!confirm("Delete this photo? This can't be undone.")) return;
-    await dbDelete("photos", currentPhoto.id);
+    await fsDelete("photos", currentPhoto.id);
+    await deleteStoredFile(currentPhoto.id);
     cache.photos = cache.photos.filter(p=>p.id!==currentPhoto.id);
     $("#photoViewer").classList.remove("show");
-    render();
-    showToast("Photo deleted");
+    render(); showToast("Photo deleted");
   };
+
+  /* ============================================================
+     SETTINGS / CHANGE PASSWORD
+     ============================================================ */
+  function openSettingsSheet(){
+    openSheet(`
+      <h2>Settings</h2>
+      <div class="detail-row"><div class="l">Signed in as</div><div class="v" style="font-size:14px;">${escapeHtml(currentUser.email)}</div></div>
+      <button class="btn block" id="btnChangePass" style="margin-top:6px;">Change password</button>
+      <button class="btn secondary block" id="btnLogout" style="margin-top:10px;">Log out</button>
+    `, (root)=>{
+      root.querySelector("#btnChangePass").onclick = openChangePasswordSheet;
+      root.querySelector("#btnLogout").onclick = () => { closeSheet(); auth.signOut(); };
+    });
+  }
+
+  async function reEncryptEverythingWith(newKey){
+    // Re-encrypt Firestore metadata for documents & photos, and re-upload file bytes under the new key.
+    for (const store of ["documents","photos"]){
+      for (const item of cache[store]){
+        const { id, createdAt, fileIv, ...fields } = item;
+        const bytes = await downloadDecryptedFile(id, fileIv, sessionKey);
+        const newFileIv = await uploadEncryptedFile(id, bytes, newKey);
+        const enc = await encryptObj(fields, newKey);
+        await fsPut(store, id, { iv:enc.iv, data:enc.data, fileIv:newFileIv, createdAt });
+        item.fileIv = newFileIv;
+      }
+    }
+    for (const item of cache.passwords){
+      const { id, createdAt, ...fields } = item;
+      const enc = await encryptObj(fields, newKey);
+      await fsPut("passwords", id, { iv:enc.iv, data:enc.data, createdAt });
+    }
+  }
+
+  function openChangePasswordSheet(){
+    openSheet(`
+      <h2>Change password</h2>
+      <p style="color:var(--ink-soft); font-size:13.5px; margin:0 0 16px;">This re-encrypts everything in your vault with the new password — it may take a moment.</p>
+      <div class="field"><label>Current password</label><input type="password" id="cpCurrent"><button type="button" class="show-toggle" data-target="cpCurrent">${eyeIcon()}</button></div>
+      <div class="field"><label>New password</label><input type="password" id="cpNew" placeholder="At least 6 characters"><button type="button" class="show-toggle" data-target="cpNew">${eyeIcon()}</button></div>
+      <div class="field"><label>Confirm new password</label><input type="password" id="cpConfirm"><button type="button" class="show-toggle" data-target="cpConfirm">${eyeIcon()}</button></div>
+      <div class="error-msg" id="cpError"></div>
+      <button class="btn block" id="cpConfirmBtn">Update password</button>
+    `, (root)=>{
+      wireShowToggles(root);
+      root.querySelector("#cpConfirmBtn").onclick = async () => {
+        const current = root.querySelector("#cpCurrent").value;
+        const next = root.querySelector("#cpNew").value;
+        const confirmPw = root.querySelector("#cpConfirm").value;
+        const err = root.querySelector("#cpError");
+        if (next.length < 6){ err.textContent = "New password must be at least 6 characters."; return; }
+        if (next !== confirmPw){ err.textContent = "New passwords don't match."; return; }
+        const btn = root.querySelector("#cpConfirmBtn"); btn.disabled=true; btn.textContent="Updating…";
+        try{
+          const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, current);
+          await currentUser.reauthenticateWithCredential(cred);
+          const newKey = await deriveKeyFromPassword(next, currentUser.uid);
+          await reEncryptEverythingWith(newKey);
+          await currentUser.updatePassword(next);
+          sessionKey = newKey;
+          closeSheet();
+          showToast("Password updated");
+        }catch(e){
+          err.textContent = e.code ? friendlyAuthError(e.code) : "Something went wrong — nothing was changed.";
+          btn.disabled=false; btn.textContent="Update password";
+        }
+      };
+    });
+  }
 
   /* ============================================================
      WIRE UP NAV / SEARCH / FAB
      ============================================================ */
-  document.querySelectorAll(".tabbar .tab").forEach(tab=>{
-    tab.addEventListener("click", ()=>switchTab(tab.dataset.tab));
-  });
-
-  $("#searchInput").addEventListener("input", (e)=>{
-    searchQuery = e.target.value;
-    render();
-  });
-
+  document.querySelectorAll(".tabbar .tab").forEach(tab=>tab.addEventListener("click", ()=>switchTab(tab.dataset.tab)));
+  $("#searchInput").addEventListener("input", (e)=>{ searchQuery = e.target.value; render(); });
   $("#fabAdd").addEventListener("click", ()=>{
-    if (activeTab === "documents") $("#fileInputDoc").click();
-    else if (activeTab === "photos") $("#fileInputPhoto").click();
+    if (activeTab==="documents") $("#fileInputDoc").click();
+    else if (activeTab==="photos") $("#fileInputPhoto").click();
     else openAddPasswordSheet();
   });
+  $("#btnSettings").addEventListener("click", openSettingsSheet);
 
-  $("#btnLock").addEventListener("click", ()=>{
-    sessionKey = null;
-    cache = { documents:[], photos:[], passwords:[] };
-    renderUnlock();
-    showScreen("unlock");
-  });
-
-  /* ============================================================
-     SCREEN SWITCHING / BOOT
-     ============================================================ */
-  function showScreen(name){
-    ["choose","setup","unlock","vault"].forEach(s=>{
-      $("#screen-"+s).classList.toggle("hidden", s!==name);
-    });
-  }
-
-  async function enterVault(){
-    await loadAll();
-    switchTab("documents");
-    showScreen("vault");
-  }
-
-  async function boot(){
-    // best-effort installability: runtime manifest
-    try{
-      const manifest = {
-        name:"Keepsake — Personal Vault", short_name:"Keepsake",
-        start_url:".", display:"standalone", background_color:"#EFE3D0", theme_color:"#EFE3D0",
-        icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%233F5D48'/%3E%3Cpath d='M30 25h40a4 4 0 0 1 4 4v46l-24-14-24 14V29a4 4 0 0 1 4-4z' fill='%23EFE3D0'/%3E%3C/svg%3E", sizes:"100x100", type:"image/svg+xml"}]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"});
-      const link = document.createElement("link");
-      link.rel = "manifest"; link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    }catch(e){}
-
-    const method = localStorage.getItem(LS_METHOD);
-    if (method){
-      renderUnlock();
-      showScreen("unlock");
-    } else {
-      renderMethodChoices();
-      showScreen("choose");
-    }
-  }
-
-  boot();
+  /* runtime manifest for best-effort install prompt */
+  try{
+    const manifest = { name:"Keepsake — Personal Vault", short_name:"Keepsake", start_url:".", display:"standalone", background_color:"#EFE3D0", theme_color:"#EFE3D0" };
+    const blob = new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"});
+    const link = document.createElement("link"); link.rel="manifest"; link.href=URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  }catch(e){}
 })();
 </script>
 </body>
